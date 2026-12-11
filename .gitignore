@@ -1,0 +1,13 @@
+# Event data — lives outside version control by design (see db.py).
+# The app creates this directory/file automatically on first run.
+/data/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+
+# Local env overrides (e.g. EVENT_MAP_DB_PATH, future secrets)
+.env

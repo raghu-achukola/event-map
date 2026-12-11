@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Event Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Event Map</h1>
+    <div class="header-actions">
+      <button id="btn-add-event">+ Add Event</button>
+      <div class="view-toggle">
+        <button id="btn-map" class="active">Map</button>
+        <button id="btn-calendar">Calendar</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="add-event-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Add Event</h2>
+      <form id="add-event-form">
+        <label>Title
+          <input type="text" name="title" required placeholder="Winter Jazz Night" />
+        </label>
+        <label>Categories (comma-separated)
+          <input type="text" name="categories" required placeholder="Music, Outdoor" list="category-options" />
+          <datalist id="category-options"></datalist>
+        </label>
+        <label>Place or address
+          <input type="text" name="place" required placeholder="Washington Square Park" />
+        </label>
+        <div class="form-row">
+          <label>Start date
+            <input type="date" name="start_date" required />
+          </label>
+          <label>End date
+            <input type="date" name="end_date" placeholder="same as start" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Start time
+            <input type="time" name="start_time" />
+          </label>
+          <label>End time
+            <input type="time" name="end_time" />
+          </label>
+        </div>
+        <label>Weekly hours (optional, overrides start/end time above)
+          <input type="text" name="hours" placeholder="mon-fri:11:00-20:00, sat-sun:10:00-20:00" />
+        </label>
+        <label>Description
+          <textarea name="description" rows="2" placeholder="Optional"></textarea>
+        </label>
+        <label>URL
+          <input type="url" name="url" placeholder="Optional" />
+        </label>
+        <div id="add-event-status"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-add">Cancel</button>
+          <button type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside id="sidebar">
+      <h2>Categories</h2>
+      <div id="category-filters"></div>
+
+      <h2>Open at</h2>
+      <div id="time-filter">
+        <div class="form-row">
+          <input type="date" id="filter-date" />
+          <input type="time" id="filter-time" />
+        </div>
+        <div class="time-filter-actions">
+          <button id="btn-filter-now" type="button">Open now</button>
+          <button id="btn-filter-apply" type="button">Apply</button>
+          <button id="btn-filter-clear" type="button">Clear</button>
+        </div>
+        <div id="time-filter-status"></div>
+      </div>
+
+      <h2>Upcoming</h2>
+      <ul id="event-list"></ul>
+    </aside>
+
+    <main>
+      <div id="map-view">
+        <div id="map"></div>
+      </div>
+      <div id="calendar-view" class="hidden">
+        <div class="calendar-header">
+          <button id="cal-prev">&larr;</button>
+          <h2 id="cal-month-label"></h2>
+          <button id="cal-next">&rarr;</button>
+        </div>
+        <div id="calendar-grid"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
