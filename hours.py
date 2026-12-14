@@ -91,28 +91,37 @@ def is_open_at(event, at_date_str, at_time_str):
     if not (event["start_date"] <= at_date_str <= end_date):
         return False
 
-    if at_time_str is None:
-        return True
-
     weekday = date.fromisoformat(at_date_str).weekday()
     weekly_hours = event.get("hours") or []
 
     if weekly_hours:
-        matches = [h for h in weekly_hours if h["day_of_week"] == weekday]
-        if not matches:
-            return False
-        for m in matches:
-            month_week = m.get("month_week")
+        # Narrow down to rows whose weekday AND recurrence cadence (plain
+        # weekly, every-N-weeks, or Nth-weekday-of-month) match this date --
+        # this must happen even for a date-only query (at_time_str is None),
+        # otherwise a Sunday-only or Wednesday-only event would incorrectly
+        # show up on every day just for falling inside its overall date range.
+        cadence_matches = []
+        for h in weekly_hours:
+            if h["day_of_week"] != weekday:
+                continue
+            month_week = h.get("month_week")
             if month_week is not None:
                 if month_week_for(at_date_str) != month_week:
                     continue  # right weekday, wrong occurrence within the month
             else:
-                interval_days = m.get("interval_days") or 7
-                if interval_days != 7 and unix_day(at_date_str) % interval_days != m.get("phase"):
+                interval_days = h.get("interval_days") or 7
+                if interval_days != 7 and unix_day(at_date_str) % interval_days != h.get("phase"):
                     continue  # right weekday, wrong week of an N-week cycle (e.g. biweekly)
-            if _time_in_range(at_time_str, m["open_time"], m["close_time"]):
-                return True
-        return False
+            cadence_matches.append(h)
+
+        if not cadence_matches:
+            return False
+        if at_time_str is None:
+            return True  # date-only query: being open at all on this day is enough
+        return any(_time_in_range(at_time_str, m["open_time"], m["close_time"]) for m in cadence_matches)
+
+    if at_time_str is None:
+        return True  # no weekly hours at all -> every day in range counts as open
 
     open_t, close_t = event.get("start_time"), event.get("end_time")
     if not open_t or not close_t:
